@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Claude Code local settings
+.claude/
+
+# SQLite binary DB (demo data, regenerated on demand)
+demo.db
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/

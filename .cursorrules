@@ -1,0 +1,45 @@
+# ER图转数据库表 - Cursor 规则
+
+当用户提供了 Mermaid ER 图时，按以下流程执行：
+
+## 1. 解析 ER 图
+- 识别所有实体（表）及其字段
+- 识别字段类型、主键（PK）、外键（FK）、非空（NN）等约束
+- 识别实体间关系：1:1、1:N、N:M
+- 关系标签作为外键字段名或中间表名的参考
+
+## 2. 命名规范
+- 表名：snake_case，复数形式（如 `users` 而非 `user`）
+- 字段名：snake_case
+- 索引名：`idx_{表名}_{字段名}`
+- 外键名：`fk_{表名}_{关联表名}`
+- 中间表名：按关联表字母序拼接（如 `order_items`）
+
+## 3. SQL 生成规则
+- 所有表：`CREATE TABLE IF NOT EXISTS`
+- 主键统一用 `INTEGER PRIMARY KEY AUTOINCREMENT`
+- 时间戳字段：`created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP`
+- 外键加 `ON DELETE CASCADE` 或 `ON DELETE SET NULL`（根据业务语义判断）
+- N:M 关系必须生成中间关联表，包含两个外键 + 复合主键
+- 输出 SQL 前用注释标注每个建表语句对应的 ER 实体
+
+## 4. 执行流程
+- 如果 sqlite MCP 已连接，直接执行 DDL 并报告结果
+- 执行前询问用户确认，或如果用户明确说"直接执行"则跳过确认
+- 执行后查询 `sqlite_master` 验证表已创建
+- 返回已创建表清单和字段摘要
+
+## 5. 输出格式
+```
+## 解析结果
+- 实体：X 个
+- 关系：Y 条（1:1 / 1:N / N:M）
+
+## 生成的 SQL
+```sql
+[DDL]
+```
+
+## 执行结果
+- [表名] ✅ 已创建（X 个字段）
+```
